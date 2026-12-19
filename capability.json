@@ -1,7 +1,27 @@
 {
   "id": "createlisting",
   "widget": "createlisting",
-  "description": "",
+  "description": "Allow sellers to create and manage listings, organise products, upload product images and control listing and product statuses.",
+  "useCases": [
+    "Display the listing management title using the title and colour defined in the contract.",
+    "Display existing listings returned by the listing service.",
+    "Display each listing's name, status and number of associated products.",
+    "Allow authenticated sellers to create a listing by providing a name and selecting a status.",
+    "Allow sellers to edit the name and status of an existing listing.",
+    "Allow sellers to set a listing as active, disabled or in review.",
+    "Allow sellers to request deletion of an empty listing after confirmation.",
+    "Prevent sellers from requesting deletion of a listing that contains products.",
+    "Allow sellers to select an existing listing to manage its products.",
+    "Allow sellers to add a product to a listing by providing its SKU, title, description, price, status and images.",
+    "Allow sellers to upload and preview up to ten images per product.",
+    "Require at least one product image before allowing a product to be saved.",
+    "Allow sellers to edit the details of an existing product.",
+    "Allow sellers to set a product as active, disabled or in review.",
+    "Allow sellers to request deletion of a product after confirmation.",
+    "Allow sellers to cancel listing and product changes before saving.",
+    "Display confirmation when a listing or product is successfully saved or deleted.",
+    "Inform sellers when an operation fails and allow them to retry."
+  ],
   "signals": {
     "consumes": [],
     "emits": []
