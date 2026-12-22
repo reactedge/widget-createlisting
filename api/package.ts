@@ -1,1 +1,1 @@
-export { Widget } from "../src/bootstrap/view/Widget";
+export { Widget } from "../src/bootstrap/view/Widget.tsx";

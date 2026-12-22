@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 
 export interface PreviewProps {
     contract: unknown;
-    runtime: unknown;
+    runtime?: unknown;
     bootstrap?: Record<string, never>;
 }
 

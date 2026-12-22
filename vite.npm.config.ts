@@ -29,6 +29,5 @@ export default defineConfig({
     widgetName,
     version: pkg.version,
     widgetRoot: widgetDir,
-    entry: "api/package.ts",
   }),
 });

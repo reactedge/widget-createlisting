@@ -4,7 +4,9 @@ import { WidgetComponent } from "./WidgetComponent.tsx";
 
 export type BootstrapData = Record<string, never>;
 
-export const renderHtml = (config: unknown, runtime: ReactEdgeRuntimeConfig, bootstrap: BootstrapData): string =>
-    renderToString(<WidgetComponent contract={config} runtime={runtime} bootstrap={bootstrap} />);
+type RenderHtml = (config: unknown, runtime?: ReactEdgeRuntimeConfig, bootstrap?: BootstrapData) => string;
+
+export const renderHtml: RenderHtml = config =>
+    renderToString(<WidgetComponent contract={config} />);
 
 export { buildBootstrap, loadRuntime } from "./bootstrap.ts";

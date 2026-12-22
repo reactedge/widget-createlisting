@@ -1,18 +1,6 @@
-import type {BootstrapData} from "../ssr/render.tsx";
-import {readWidgetConfig} from "../config/Config.ts";
-import {WidgetCreatelisting} from "../../components/WidgetCreatelisting.tsx";
+import {readPreviewConfig} from "../config/Config.ts";
+import {ListingWorkspace} from "../../components/ListingWorkspace.tsx";
 
-type Props = {
-    contract: unknown;
-    runtime: unknown;
-    bootstrapData: BootstrapData;
-};
-
-export const WidgetView = ({ contract, runtime }: Props) => {
-
-    const config = readWidgetConfig(contract, runtime);
-
-    if (!config) return null;
-
-    return <WidgetCreatelisting config={config} />;
-};
+export function WidgetView({contract}: {contract: unknown}) {
+    return <ListingWorkspace config={readPreviewConfig(contract)} />;
+}

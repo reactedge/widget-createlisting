@@ -2,31 +2,24 @@ import {parseConfig, type SchemaWidgetConfig} from "./ConfigSchema.ts";
 import type {WidgetActivity} from "@reactedge/framework/activity";
 import {parseRuntimeConfig, type SchemaRuntimeConfig} from "./ConfigSchemaRuntime.ts";
 
-export interface WidgetConfig {
-    readonly data: {
-        title: string;
-    }
-
-    readonly settings: {
-        colour: string;
-    };
-
-    readonly runtime: RuntimeConfig
-    readonly integrations: ResolvedConfigIntegrations
-}
-
-export type RuntimeConfig = {
-    readonly sellerId?: string;
-};
+export type RuntimeConfig = Readonly<SchemaRuntimeConfig["context"]>;
 export type ReactEdgeRuntimeIntegrations = Record<string, never>;
-export type ResolvedConfigIntegrations = Record<string, never>;
+export type ResolvedConfigIntegrations = ReactEdgeRuntimeIntegrations;
+export type ReactEdgeRuntimeConfig = Readonly<SchemaRuntimeConfig>;
 
-export interface ReactEdgeRuntimeConfig {
-    readonly integrations: ReactEdgeRuntimeIntegrations;
-    readonly context: RuntimeConfig;
-}
+export type PreviewWidgetConfig = Readonly<SchemaWidgetConfig & {runtime?: never; integrations?: never}>;
+export type ResolvedWidgetConfig = Readonly<SchemaWidgetConfig & {
+    runtime: RuntimeConfig;
+    integrations: ResolvedConfigIntegrations;
+}>;
+export type WidgetViewConfig = PreviewWidgetConfig | ResolvedWidgetConfig;
+export type WidgetConfig = ResolvedWidgetConfig;
 
 export const WIDGET_ID = 'createlisting';
+
+export function readPreviewConfig(contract: unknown): PreviewWidgetConfig {
+    return Object.freeze(parseConfig(contract));
+}
 
 export function readWidgetConfig(
     contract: unknown,
@@ -34,27 +27,13 @@ export function readWidgetConfig(
     activity?: WidgetActivity
 ): WidgetConfig {
     try {
-        const parsedContract = parseConfig(contract);
-        const parsedRuntime = parseRuntimeConfig(runtime)
-        const resolved = resolveConfig(parsedContract, parsedRuntime);
-
-        activity?.log(
-            'bootstrap',
-            'Config resolved',
-            resolved
-        );
-
-        return Object.freeze(resolved);
-
-    } catch (e) {
-        activity?.log(
-            'bootstrap',
-            'Invalid widget contract',
-            e instanceof Error? e.message: e,
-            'error'
-        );
-
-        throw e;
+        const widget = parseConfig(contract);
+        const resolved = resolveConfig(widget, parseRuntimeConfig(runtime));
+        activity?.log('bootstrap', 'Config resolved', widget);
+        return resolved;
+    } catch (error) {
+        activity?.log('bootstrap', 'Invalid widget contract or runtime', undefined, 'error');
+        throw error;
     }
 }
 
@@ -62,16 +41,9 @@ export function resolveConfig(
     widget: SchemaWidgetConfig,
     runtime: SchemaRuntimeConfig
 ): WidgetConfig {
-    return {
-        data: widget.data,
-        settings: widget.settings,
-        runtime: resolveRuntimeConfig(runtime),
+    return Object.freeze({
+        ...widget,
+        runtime: runtime.context,
         integrations: runtime.integrations,
-    };
-}
-
-function resolveRuntimeConfig(runtime: SchemaRuntimeConfig): RuntimeConfig {
-    return runtime.context.sellerId === undefined
-        ? {}
-        : {sellerId: runtime.context.sellerId};
+    });
 }
